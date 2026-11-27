@@ -1,7 +1,7 @@
 Package: rlppinv
 Type: Package
 Title: Linear Programming via Regularized Least Squares
-Version: 2.0.0
+Version: 3.0.0
 Authors@R: 
     c(
         person("Ilya", "Bolotov", email = "ilya.bolotov@vse.cz",
@@ -11,23 +11,28 @@ Authors@R:
 Description: The Linear Programming via Regularized Least Squares (LPPinv) is a
              two-stage estimation method that reformulates linear programs as
              structured least-squares problems. Based on the Convex Least
-             Squares Programming (CLSP) framework, LPPinv solves linear
-             inequality, equality, and bound constraints by (1) constructing a
-             canonical constraint system and computing a pseudoinverse
-             projection, followed by (2) a convex-programming correction stage
-             to refine the solution under additional regularization (e.g.,
+             Squares Programming (CLSP) framework (Bolotov, 2025,
+             <doi:10.3390/math13213476>), LPPinv solves linear inequality,
+             equality, and bound constraints by (1) constructing a canonical
+             constraint system and computing a pseudoinverse projection,
+             enforcing the bounds on the variables and the signs of the
+             inequality slacks by bounded-variable least squares, followed by
+             (2) a convex-programming correction stage that selects, among
+             the equally well-fitting solutions, the one closest to the
+             pseudoinverse estimate under additional regularization (e.g.,
              Lasso, Ridge, or Elastic Net). LPPinv is intended for
-             underdetermined and ill-posed linear problems, for which standard
-             solvers fail.
+             underdetermined, ill-posed and infeasible linear problems, for
+             which standard solvers fail; the objective of the linear program
+             is not optimized.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-US
 Depends: 
     R (>= 4.3)
 Imports: 
-    rclsp (>= 2.0.0)
+    rclsp (>= 3.0.0)
 Suggests: 
-    testthat (>= 3.0.0)
+    testthat (>= 3.1.7)
 Config/testthat/edition: 3
 URL: https://github.com/econcz/rlppinv
 BugReports: https://github.com/econcz/rlppinv/issues
