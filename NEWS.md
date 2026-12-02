@@ -1,3 +1,13 @@
+# rlppinv (development version)
+
+## Fixed
+* Documentation: the feasibility of the constraints is qualified by the
+  numerical rank of `A` (new limitation "Numerical rank").
+* Documentation: ρ = 0 refers to the system retained by the cutoff `rcond`;
+  `fixed` is the final working set of Step 1 (a free variable can also end
+  at a bound); an LP solver does not fail on an underdetermined problem but
+  returns one of many optimal vertices. Found in an external review.
+
 # rlppinv 3.0.0
 
 Version 3.0.0 implements the methodology of pylppinv 5.0.0 (the Python
