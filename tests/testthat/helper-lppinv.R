@@ -1,5 +1,5 @@
 # Ancillary functions of the test suite (ported from tests/test_lppinv.py of
-# pylppinv 5.0.0; the random problems and their scipy/CLARABEL references
+# pylppinv 5.1.0; the random problems and their scipy/CLARABEL references
 # are read from fixtures/lp_cases.R)
 TOL      <- 1e-8                                       # numerical tolerance
 A_UB     <- rbind(c(1,  1),                            # small LP

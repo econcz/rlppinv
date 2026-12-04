@@ -1,11 +1,11 @@
-# Regression and acceptance tests for rlppinv 3.0.0 (a port of
-# tests/test_lppinv.py of pylppinv 5.0.0)
+# Regression and acceptance tests for rlppinv 3.1.0 (a port of
+# tests/test_lppinv.py of pylppinv 5.1.0)
 source(test_path("fixtures", "lp_cases.R"))
 
 # 0. Package under test
 test_that("the package and its dependency have the expected versions", {
-  expect_identical(as.character(packageVersion("rlppinv")), "3.0.0")
-  expect_true(packageVersion("rclsp") >= "3.0.0")
+  expect_identical(as.character(packageVersion("rlppinv")), "3.1.0")
+  expect_true(packageVersion("rclsp") >= "3.1.0")
 })
 
 # 1. Canonical form: C = [A_ub; A_eq], S = [I; 0], bounds, slack_sign
@@ -247,6 +247,26 @@ test_that("malformed inputs signal an lppinvError", {
   err <- tryCatch(lppinv(A_ub=A_UB), lppinvError=function(e) e)
   expect_s3_class(err, c("lppinvError", "error", "condition"))
   expect_null(err$code)
+})
+
+test_that("a bound too large for a double is an unbounded side", {
+  # pylppinv 5.1.0: bounds=[(0, 10**400)] raised an OverflowError in CLSP
+  # and now raises an LPPinvInputError ("bounds must be numbers within the
+  # float range."); R reads 1e400 as Inf, i.e. an unbounded side
+  expect_identical(1e400, Inf)
+  ref <- lppinv(A_eq=matrix(1), b_eq=1, bounds=c(0, Inf))
+  for (bounds in list(c(0, 1e400), list(c(0, 1e400)), list(0, 1e400),
+                      matrix(c(0, 1e400), 1L))) {
+    fit <- lppinv(A_eq=matrix(1), b_eq=1, bounds=bounds)
+    expect_identical(fit$x_ub, Inf)
+    expect_identical(fit$x, ref$x)
+    expect_true(.close(fit$x, 1))
+  }
+  expect_error(lppinv(A_eq=matrix(1), b_eq=1, bounds=c(-1e400, 1)),
+               "Negative", class="lppinvError")       # -Inf with x >= 0
+  fit <- lppinv(A_eq=matrix(1), b_eq=-1, bounds=c(-1e400, 1e400),
+                non_negative=FALSE)
+  expect_true(.close(fit$x, -1))
 })
 
 test_that("vectors and lists of rows are read as rows", {

@@ -1,3 +1,76 @@
+# rlppinv 3.1.0
+
+Version 3.1.0 implements the methodology of pylppinv 5.1.0 (the Python
+implementation of LPPinv) and, through rclsp 3.1.0, of pyclsp 5.1.0. It also
+includes the documentation fixes of pylppinv 5.0.1, which were published on
+GitHub after rlppinv 3.0.0 as the development version and never released
+in a numbered version of rlppinv.
+
+The preparation of version 3.1.0 — code changes, tests and documentation —
+was assisted by Claude (Anthropic), an AI assistant.
+
+## Changed
+* Requires rclsp >= 3.1.0: componentwise tolerances (every row and variable
+  is judged in its own terms, so that small variables next to large ones
+  are no longer set to their bounds, and Step 2 checks every row of its
+  result), connected blocks of the canonical matrix solved apart when their
+  scales differ by more than 10^6, a warning for rows of a connected block
+  that differ in scale by more than 10^12, an exact polish of Step 2 for
+  every alpha with a diagonal `Z`, and norms computed without overflow or
+  underflow; see the rclsp NEWS. Estimates of problems whose rows or
+  variables differ widely in scale can change.
+* Documentation: the Lasso table (alpha = 0) of README Example 4 is one of
+  many tables with the same, smallest L1 distance to the anchor (15.3889,
+  also attained by the Elastic Net and Ridge tables), and the solver
+  returns one of them; the README now says so, instead of suggesting that
+  alpha = 0 selects a different fit. Found in an external review.
+* README: the outputs of the examples were produced again with rlppinv
+  3.1.0 and rclsp 3.1.0. The Lasso table of Example 4 changed (to the
+  table of the pylppinv 5.1.0 README, with the same L1 distance), and so
+  did the last digits of the rounding-level residuals and errors (Quick
+  Example, Examples 1 and 5). The cross-check against pylppinv in the
+  section "R-Specific Differences" was run again for rlppinv 3.1.0 and
+  pylppinv 5.1.0 (64 problems, 192 fits: identical statuses, fixed sets and
+  warnings; x within 4.2e-15 for alpha = 0.5 and 1, within 3.7e-12 for
+  alpha = 0, now with CLARABEL in both packages).
+* Documentation: the warnings of rclsp 3.1.0 (rows of very different
+  scales; also in `?lppinvError`), the verification of every row of Step 2
+  and the polish of Step 2 (for every alpha with a diagonal `Z`) are
+  described in `?lppinv` and the README; the description of the result
+  (`?lppinv`) and the limitation "The objective is not optimized" call the
+  result a feasible but in general not an optimal point of the LP (instead
+  of "not an optimal vertex"), and the options `r`, `Z`, `rcond` and
+  `alpha` in `...` are described as in pylppinv 5.1.0. The Description
+  field of DESCRIPTION no longer says that standard solvers fail on
+  underdetermined, ill-posed and infeasible problems (an LP solver
+  optimizes the objective over the feasible set), and README Examples 1
+  and 5 explain rho, the status and the working set of Step 1 as the
+  pylppinv README does.
+* A bound too large for a double: pylppinv 5.1.0 rejects a bound without a
+  float value (e.g. `bounds=[(0, 10**400)]`, an *OverflowError* in pyclsp
+  before) with an *LPPinvInputError* ("bounds must be numbers within the
+  float range."). In R, a numeric literal such as `1e400` is already read
+  as `Inf`, an unbounded side, so that no such error exists; `?lppinv` and
+  the README say so, and a regression test checks that
+  `bounds = c(0, 1e400)` equals `c(0, Inf)`.
+* Tests: version 3.1.0 and rclsp >= 3.1.0.
+
+## Fixed
+* Documentation: the feasibility of the constraints is qualified by the
+  numerical rank of `A` (new limitation "Numerical rank").
+* Documentation: ρ = 0 refers to the system retained by the cutoff `rcond`;
+  `fixed` is the final working set of Step 1 (a free variable can also end
+  at a bound); an LP solver does not fail on an underdetermined problem: it
+  optimizes `c` over the feasible set (an underdetermined LP can have a
+  unique optimum, or none if the objective is unbounded on the feasible
+  set), whereas LPPinv fits the constraint rows and uses its norm criterion
+  to select a solution. Found in an external review.
+* Documentation: an LP solver optimizes `c` over the feasible set (an
+  underdetermined LP can have a unique optimum), whereas LPPinv fits the
+  constraint rows and uses its norm criterion to select a solution; this
+  replaces "returns one of many optimal vertices". Found in a second
+  external review.
+
 # rlppinv 3.0.0
 
 Version 3.0.0 implements the methodology of pylppinv 5.0.0 (the Python
@@ -234,17 +307,6 @@ was assisted by Claude (Anthropic), an AI assistant.
 * The arguments after `b_eq` must be named in full, and an unnamed argument
   after `b_eq` signals an `lppinvError`; positional calls with more than five
   arguments must be rewritten.
-
-## Fixed
-* Documentation: the feasibility of the constraints is qualified by the
-  numerical rank of `A` (new limitation "Numerical rank").
-* Documentation: ρ = 0 refers to the system retained by the cutoff `rcond`;
-  `fixed` is the final working set of Step 1 (a free variable can also end
-  at a bound); an LP solver does not fail on an underdetermined problem: it
-  optimizes `c` over the feasible set (an underdetermined LP can have a
-  unique optimum, or none if the objective is unbounded on the feasible
-  set), whereas LPPinv fits the constraint rows and uses its norm criterion
-  to select a solution. Found in an external review.
 
 # rlppinv 2.0.0
 

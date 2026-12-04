@@ -8,7 +8,7 @@ LPPinv is intended for **underdetermined**, **ill-posed** and **infeasible** lin
 
 The objective `c` is accepted for compatibility with the Python package (and `scipy.optimize.linprog`) but is **not optimized**: LPPinv is not an LP solver (see [Example 1](#1-lppinv-vs-an-lp-solver), [LPPinv versus an LP Solver](#lppinv-versus-an-lp-solver) and [Limitations](#limitations)).
 
-Version 3.0.0 of rlppinv implements the methodology of version 5.0.0 of the Python package [pylppinv](https://github.com/econcz/pylppinv) (based on pyclsp 5.0.0) on top of rclsp 3.0.0; the [R-specific differences](#r-specific-differences) are listed below. All calculations use double precision. Changes between versions are listed in [NEWS.md](NEWS.md).
+Version 3.1.0 of rlppinv implements the methodology of version 5.1.0 of the Python package [pylppinv](https://github.com/econcz/pylppinv) (based on pyclsp 5.1.0) on top of rclsp 3.1.0; the [R-specific differences](#r-specific-differences) are listed below. All calculations use double precision. Changes between versions are listed in [NEWS.md](NEWS.md).
 
 ## Contents
 
@@ -25,7 +25,7 @@ Version 3.0.0 of rlppinv implements the methodology of version 5.0.0 of the Pyth
 - [Warnings and Troubleshooting](#warnings-and-troubleshooting)
 - [Limitations](#limitations)
 - [R-Specific Differences](#r-specific-differences)
-- [What's New in 3.0.0](#whats-new-in-300)
+- [What's New in 3.1.0](#whats-new-in-310) · [What's New in 3.0.0](#whats-new-in-300)
 - [Citing](#citing)
 - [Acknowledgements](#acknowledgements) · [Bibliography](#bibliography) · [License](#license)
 
@@ -35,7 +35,7 @@ Version 3.0.0 of rlppinv implements the methodology of version 5.0.0 of the Pyth
 install.packages("rlppinv")
 ```
 
-The package requires R ≥ 4.3 and depends on [rclsp](https://cran.r-project.org/package=rclsp) ≥ 3.0.0 (installed automatically, together with [CVXR](https://cran.r-project.org/package=CVXR) and its solvers OSQP, CLARABEL and HiGHS).
+The package requires R ≥ 4.3 and depends on [rclsp](https://cran.r-project.org/package=rclsp) ≥ 3.1.0 (installed automatically, together with [CVXR](https://cran.r-project.org/package=CVXR) and its solvers OSQP, CLARABEL and HiGHS).
 
 ## How LPPinv Works
 
@@ -88,7 +88,7 @@ For constraints feasible within the numerical rank of `A`, the result is a feasi
 
 ## Quick Example
 
-Each example below is self-contained; the output shown was produced by running it with rlppinv 3.0.0 and rclsp 3.0.0 (R 4.5.3, CVXR 1.9.3, S7 1.0.0, macOS arm64; the last digits of solver-dependent values may differ across platforms and solver versions). The random numbers of R differ from those of numpy, so the random examples do not reproduce the numbers of the pylppinv README.
+Each example below is self-contained; the output shown was produced by running it with rlppinv 3.1.0 and rclsp 3.1.0 (R 4.5.3, CVXR 1.9.3, S7 1.0.0, macOS arm64; the last digits of solver-dependent values may differ across platforms and solver versions). The random numbers of R differ from those of numpy, so the random examples do not reproduce the numbers of the pylppinv README.
 
 ```r
 library(rlppinv)
@@ -131,9 +131,9 @@ Output:
 status: converged / optimal 
 x hat: min = 0  max = 0.1372  zeros = 253 of 500 
 slacks: min = 0 
-rho = 2.1e-14  residual = 2.3e-14
-max(A_ub %*% x - b_ub) = 3.9e-15
-max|A_eq %*% x - b_eq| = 4.9e-15
+rho = 5.2e-15  residual = 6.7e-15
+max(A_ub %*% x - b_ub) = 1.6e-15
+max|A_eq %*% x - b_eq| = 2.4e-15
 Estimator Configuration:
   Generalized inverse:   Moore-Penrose
   Iterations (r):                    1
@@ -153,7 +153,7 @@ Numerical Stability:
 
 Goodness of Fit:
   r2_partial:                      NaN
-  nrmse:                     2.633e-15
+  nrmse:                     7.639e-16
   nrmse_partial:                   NaN
   z_lower:        min= 0.000e+00  max=    0.1372  mean=    0.0158  sd=    0.0240
   z_upper:        min= 0.000e+00  max=    0.1372  mean=    0.0158  sd=    0.0240
@@ -163,7 +163,7 @@ Goodness of Fit:
   y_upper:        min= 0.000e+00  max=    0.0115  mean=    0.0031  sd=    0.0035
 ```
 
-The constraints are feasible (ρ ≈ 0): the estimate satisfies `A_ub` %*% x ≤ `b_ub` and `A_eq` %*% x = `b_eq` up to rounding, with x ≥ 0 and s ≥ 0 enforced exactly. Among the feasible points, Step 2 (α = 1) returns the one with the smallest ‖x‖² + ‖s‖². *Fixed variables* counts the components of z = (x, s) at a bound at the end of Step 1, which need not coincide with the zeros of the final x.
+The constraints are feasible (ρ ≈ 0): the estimate satisfies `A_ub` %*% x ≤ `b_ub` and `A_eq` %*% x = `b_eq` up to rounding, with x ≥ 0 and s ≥ 0 enforced exactly. Among the feasible points, Step 2 (α = 1) returns the one with the smallest ‖x‖² + ‖s‖². *Fixed variables* counts the components of z = (x, s) in the final working set of Step 1 (see *Working set* in [The Estimator](#the-estimator)), which need not coincide with the zeros of the final x.
 
 The goodness-of-fit statistics of the summary refer to the constraint rows (there are no model rows, so `r2_partial` and `nrmse_partial` are `NaN`).
 
@@ -204,10 +204,13 @@ Output:
 LP:     x = 1.5 2.5   c'x = -6.5 
 lppinv: x = 2 2   c'x = -6 
 slacks s = b_ub - A_ub %*% x: 0 1 1 
-rho = 2.0e-15  status: optimal
+rho = 2.2e-16  status: optimal
 ```
 
-The LP solver (HiGHS via CVXR, which is installed with rclsp) returns the optimal vertex of the LP. LPPinv ignores `c` and returns the feasible point with the smallest ‖x‖² + ‖s‖², which lies on the first constraint (s₁ = 0) but is not a vertex of the feasible region. It is a feasible, but not an optimal, solution of the LP.
+The LP solver (HiGHS via CVXR, which is installed with rclsp) returns the optimum of the LP, the vertex (1.5, 2.5). LPPinv ignores `c` and returns the feasible point with the smallest ‖x‖² + ‖s‖², x = (2, 2): it lies on the first constraint (s₁ = 0) but is not a vertex, so it is a feasible, but not an optimal, solution of the LP.
+
+- **ρ and status.** Look first at ρ (`model$rho`) and `model$status`: ρ ≈ 0 means that the constraints are met (within the numerical rank of `A`, see [The Estimator](#the-estimator)), and *"optimal"* means that Step 2 was solved and verified.
+- **Slacks.** The slacks of the inequality rows are returned in `model$y`.
 
 LPPinv is therefore no substitute for an LP solver when the objective matters; it is useful when a regularized point of an underdetermined, ill-posed or infeasible linear system is sought (see [LPPinv versus an LP Solver](#lppinv-versus-an-lp-solver)).
 
@@ -332,9 +335,9 @@ Output:
 ```text
 alpha = 0.0: rho = 0.4082, residual = 0.4082, solver = CLARABEL, final = optimal
        [,1]   [,2]   [,3]
-[1,] 0.0000 0.5393 0.6274
-[2,] 0.4121 2.2743 7.4803
-[3,] 0.4213 7.0197 2.7257
+[1,] 0.0000 0.4920 0.6747
+[2,] 0.4142 2.2969 7.4556
+[3,] 0.4191 7.0444 2.7031
 alpha = 0.5: rho = 0.4082, residual = 0.4082, solver = CLARABEL, final = optimal
        [,1]   [,2]   [,3]
 [1,] 0.0000 0.4167 0.7500
@@ -349,9 +352,9 @@ trace slack s = 0
 lppinvError: alpha must be a single value in [0, 1]; selection by NRMSE was removed in 5.0.0. 
 ```
 
-The row and column sums are inconsistent, so the smallest achievable residual under x ≥ 0 and trace(X) ≤ 5 is ρ = 0.4082, attained for every α (`residual` = `rho`). α only selects among these solutions by their L1 and/or L2 distance to the unbounded anchor `zhat0`, which is why the Lasso solution (α = 0) differs from the others.
+The row and column sums are inconsistent, so the smallest achievable residual under x ≥ 0 and trace(X) ≤ 5 is ρ = 0.4082, attained for every α (`residual` = `rho`).
 
-For α = 0, several minimizers may exist, and the solver returns one of them (rclsp and pyclsp use CLARABEL, which returns the Lasso matrix of the pylppinv README).
+α only selects among these solutions by their L1 and/or L2 distance to the unbounded anchor `zhat0`. For α = 0, this problem has many minimizers with the same L1 distance (15.3889, which the Elastic Net and Ridge solutions also attain), and the solver returns one of them: the printed Lasso table is one possible solution and can differ between rclsp versions, solvers and platforms, while ρ and the L1 distance do not (rclsp 3.1.0 returns the Lasso table of the pylppinv 5.1.0 README; rclsp 3.0.0 returned another table with the same L1 distance).
 
 α must be a single value in [0, 1]: vectors of candidates, which were evaluated by NRMSE before version 3.0.0, signal an `lppinvError` (the message refers to version 5.0.0 of the Python packages, which corresponds to rlppinv 3.0.0).
 
@@ -400,10 +403,10 @@ solver      : OSQP
 retry       : NULL 
 polish      : TRUE 
 tol_v       : 0.0001077093 
-kkt_error   : 1.641216e-14 
+kkt_error   : 1.156271e-14 
 scale       : FALSE 
 bound_error : 0 
-eq_error    : 2.014527e-15 
+eq_error    : 3.376612e-16 
 rho = 6.462330  residual = 6.462330
 ||zhat|| (Step 1) = 1.423098  ||z|| (Step 2) = 1.423098
 violation of the first row: 2.340572
@@ -444,9 +447,9 @@ Goodness of Fit:
     failures: 0.000000
 ```
 
-`status` reports the outcome of the bounded first step (`step1`), the source of w* (`rho`), the outcome and solver of the second step (`final`, `solver`, `retry`, `polish`), the bound tolerance of the verification (`tol_v`; the equality rows are verified against sqrt(`tolerance`)·f, see the rclsp README) and the achieved errors (`kkt_error`, `bound_error`, `eq_error`); it is the reliable way to check a fit programmatically.
+`status` reports the outcome of the bounded first step (`step1`), the source of w* (`rho`), the outcome and solver of the second step (`final`, `solver`, `retry`, `polish`), the bound tolerance of the verification (`tol_v`; every equality row is also checked in its own terms, see the rclsp README), the achieved errors (`kkt_error`, `bound_error`, `eq_error`) and `scale`; it is the reliable way to check a fit programmatically. Here Step 1 converged, Step 2 was solved and verified, and the bounds hold exactly (`bound_error` = 0); the equal norms show that Step 2 leaves the Step 1 estimate unchanged here.
 
-Since `A_ub` %*% x ≥ 0 for x ≥ 0, the first row (≤ −1) cannot be met; it is violated in least squares, while the other rows are traded off against it, and ρ > 0. The bootstrap t-test compares the observed NRMSE with the mean of NRMSE values from resampled residuals; see the rclsp README for its interpretation.
+Since `A_ub` %*% x ≥ 0 for x ≥ 0, the first row (≤ −1) cannot be met; it is violated in least squares, while the other rows are traded off against it, and ρ > 0. *Fixed variables* in the summary counts the components of z = (x, s) in the final working set of Step 1. The bootstrap t-test compares the observed NRMSE with the mean of NRMSE values from resampled residuals; see the rclsp README for its interpretation.
 
 ## User Reference
 
@@ -489,7 +492,8 @@ Bounds on the variables, passed to `rclsp::clsp()` as `bounds` and enforced exac
 - a single pair `c(low, high)` (or `list(low, high)`, or a 1 × 2 matrix) is applied to all variables; a list of pairs or a matrix gives one pair per variable (or a single pair);
 - `NA` (`NULL` inside a list pair) denotes a missing side: a missing lower bound becomes 0 if `non_negative = TRUE`, a missing upper bound is unbounded;
 - ±`Inf` denotes an unbounded side; a `-Inf` lower bound (or any negative bound) requires `non_negative = FALSE`;
-- low = high fixes a variable; low ≤ high is required.
+- low = high fixes a variable; low ≤ high is required;
+- a number too large for a double (e.g. `1e400`) is already read by R as `Inf`, i.e. an unbounded side (pylppinv 5.1.0 rejects the integer `10**400`, which has no float value: "bounds must be numbers within the float range.").
 
 If `NULL`, the bounds default to `c(0, NA)` for each variable (non-negativity) or, with `non_negative = FALSE`, to no bounds. Empty lists (`list()`), zero-length numeric vectors (`numeric(0)`) and zero-row matrices signal an `lppinvError`, even with `non_negative = FALSE`; use `NULL` for default bounds.
 
@@ -562,7 +566,7 @@ bounds on x as applied (`-Inf`/`Inf` if unbounded), as passed to CLSP (a *p* × 
 smallest residual norm ‖`b` − w*‖₂ under the bounds (0 if the constraints are feasible within the numerical rank of `A`, i.e. on the system retained by the cutoff `rcond`; the original constraints can be feasible with ρ > 0, see Limitations; `NULL` if `final` is `FALSE`) and residual norm ‖`b` − `A``z`‖₂ of the returned z on the original rows (equal to ρ up to solver accuracy unless singular values were discarded).
 
 `model$status`        : *named list*<br>
-statuses of the last solve: `step1`, `rho`, `final`, `solver`, `retry`, `polish`, `tol_v`, `kkt_error`, `scale`, `bound_error`, `eq_error` (Example 5).
+statuses of the last solve: the outcome of the bounded first step (`step1`), the source of w* (`rho`), the outcome and solver of the second step (`final`, `solver`, `retry`, `polish`), the bound tolerance of the verification (`tol_v`; every equality row is also checked in its own terms, see the rclsp README), the achieved errors (`kkt_error`, `bound_error`, `eq_error`) and `scale` (Example 5).
 
 `model$fixed`, `model$fixed_at`, `model$rank`, `model$sv_discarded` : *logical*, *integer*, *numeric*<br>
 components of z in the final working set of the first step (fixed at a bound; a free component can also end at a bound: with `A_eq` = I₂, `b_eq` = (2, 1) and bounds (0, 2), x = (2, 1) with no component fixed) and the pass of fixing, effective rank of `A`·`Z` and discarded singular values.
@@ -614,26 +618,31 @@ tryCatch(lppinv(A_ub = diag(2), b_ub = c(1, -Inf)),
 
 ## Warnings and Troubleshooting
 
-LPPinv issues no warnings of its own: the warnings of a fit come from rclsp, i.e. from a bounded first step that did not converge (the CVXR fallback is then used, `status$step1` = *"bvls fallback"*, or the last feasible point is kept) or from a second step that fell back to `zhat` (`status$final` = *"fallback: \<reason\>"*).
+LPPinv issues no warnings of its own: the warnings of a fit come from rclsp, i.e. from
+
+- a bounded first step that did not converge (the CVXR fallback is then used, `status$step1` = *"bvls fallback"*, or the last feasible point is kept),
+- a second step that fell back to `zhat` (`status$final` = *"fallback: \<reason\>"*) or
+- rows of a connected block of `A` that differ in scale by more than 10¹² (the supported range of rclsp 3.1.0): the small rows are met only to the rounding of the large ones, also when the status is *"optimal"* (check them, e.g. `A_eq %*% model$x - b_eq`, or measure the large and the small quantities in units closer to each other).
 
 See the section *Warnings and Troubleshooting* of the [rclsp README](https://github.com/econcz/rclsp "Convex Least Squares Programming") for their meaning and remedies (e.g. `scale = TRUE` for columns of very different magnitude, another `solver`, a larger `iteration_limit` or `rcond`). The reliable way to check a fit programmatically is `model$status` (Example 5); `options(warn = 2)` turns the warnings into errors.
 
 ## Limitations
 
-- **The objective is not optimized.** `c` is accepted for API parity with pylppinv but is not used: for constraints feasible within the numerical rank of `A`, LPPinv returns the minimum-norm feasible point (α = 1) or the feasible point closest to the anchor `zhat0` in the L1/L2 sense (α < 1), not an optimal vertex of the LP (Example 1). For the LP optimum, use an LP solver.
+- **The objective is not optimized.** `c` is accepted for API parity with pylppinv but is not used: for constraints feasible within the numerical rank of `A`, LPPinv returns the minimum-norm feasible point (α = 1) or the feasible point closest to the anchor `zhat0` in the L1/L2 sense (α < 1), not the optimum of the LP ([Example 1](#1-lppinv-vs-an-lp-solver), [LPPinv versus an LP Solver](#lppinv-versus-an-lp-solver)). For the LP optimum, use an LP solver.
 - **Soft constraint rows.** The inequality and equality rows are least-squares rows: for infeasible constraints, they are traded off against each other. Individual rows may still be met exactly ([Soft Rows and Hard Bounds](#soft-rows-and-hard-bounds)); with equal weights in Example 2, neither row is met. A hard-constraint mode is not implemented in rclsp. Only the bounds on x and the signs of the slacks are enforced exactly. A large row weight approximates a hard row at the cost of a larger κ(`A`).
 - **Numerical rank.** All steps use `A`_k: a direction of `A` discarded by the cutoff `rcond` is treated as an exact zero, and ρ is the smallest residual only within the numerical range of `A`.
 - **Feasible but ill-conditioned systems.** A feasible but ill-conditioned system can therefore be returned with ρ > 0: with `A_eq` = diag(1, 10⁻⁹) and `b_eq` = (1, 2), the default fit is x = (1, 0) with ρ = 2 and the status *'optimal'*, although x = (1, 2·10⁹) is feasible (here, `rcond = 0` or `scale = TRUE` recovers it, with other implications for other data). Check the residuals of the original rows (`model$residual`): of the equalities, and the positive parts of the violations of the inequalities.
 - **The norm includes the slacks.** The minimum-norm selection of Step 2 (α = 1) minimizes ‖x‖² + ‖s‖², not ‖x‖² alone, so the result depends on how the inequality rows are scaled (with `scale = TRUE`, it is made in the scaled variables).
-- **Accuracy of Step 2.** The second step is verified to the tolerance tol_v = sqrt(`tolerance`) · s_u (feasibility, not optimality); values near an active bound may differ from the exact minimizer of Step 2 by a small multiple of the solver tolerance. For α = 1, a polished solution (`status$polish` = `TRUE`) is exact up to rounding.
+- **Accuracy of Step 2.** The second step is verified to the tolerance tol_v = sqrt(`tolerance`) · s_u (feasibility, not optimality); values near an active bound may differ from the exact minimizer of Step 2 by a small multiple of the solver tolerance. A polished solution (`status$polish` = `TRUE`; with a diagonal `Z`, such as the default `Z` = I, for every α) is exact up to rounding within the supported range of row scales (see the rclsp README).
 - **No model rows.** LPPinv has no model rows, so `r` > 1, `nrmse_partial`, `r2_partial`, `ttest(partial = TRUE)` and `cv_alpha()` have no effect or are not informative.
 - **Dense linear algebra.** All matrices are dense, and every solve computes an SVD of the (i + j) × (p + i) canonical matrix and passes it to CVXR, so time and memory grow quickly with the number of variables (see the rclsp README).
 
 ## R-Specific Differences
 
-rlppinv 3.0.0 follows pylppinv 5.0.0 in its canonical form, defaults, results, statuses and errors. The differences are those of rclsp (see its README) and the following:
+rlppinv 3.1.0 follows pylppinv 5.1.0 in its canonical form, defaults, results, statuses and errors. The differences are those of rclsp (see its README) and the following:
 
-- **Lasso solver.** α = 0 is solved with CLARABEL, as in pylppinv 5.0.0 (`status$solver` is *"CLARABEL"*); the Lasso minimizer can be non-unique, and the solutions usually agree with those of pylppinv (Example 4), but need not (same residual).
+- **Lasso solver.** α = 0 is solved with CLARABEL, as in pylppinv 5.1.0 (`status$solver` is *"CLARABEL"*); the Lasso minimizer can be non-unique, and the solutions can differ from those of pylppinv (Example 4) with the same residual and the same L1 distance to the anchor.
+- **Bounds beyond the double range.** R reads a numeric literal too large for a double (e.g. `1e400`) as `Inf`, so that such a bound is an unbounded side; pylppinv 5.1.0 rejects a Python integer without a float value (`10**400`) with an *LPPinvInputError* ("bounds must be numbers within the float range."), which has no counterpart in rlppinv.
 - **Signature.** `...` follows `b_eq`, so that the arguments passed to `rclsp::clsp()` (e.g. `r`) are not partially matched to `replace_value`. `non_negative`, `bounds`, `replace_value`, `tolerance`, `cond_tolerance` and `slack_sign` must therefore be named in full, and an unnamed argument after `b_eq` signals an `lppinvError` (in pylppinv, a positional argument after `slack_sign` goes to `*args` of `CLSP.solve()` and raises a *TypeError*).
 - **Arguments in `...`.** `final` and `alpha` are passed in `...` (they were formal arguments in rlppinv 2.0.0). `b` cannot be passed in `...` (it partially matches `b_ub` and `b_eq`); `problem`, `C`, `S` and `M` are ignored as in pylppinv.
 - **Inputs.** `NULL`, `NA`/`NaN` and `TRUE`/`FALSE` replace *None*, *nan* and *True*/*False*; `bounds` are given as `c(lo, hi)`, `list(lo, hi)`, a list of pairs or a *p* × 2 matrix with `NA` for an unbounded side (a `NaN` bound is passed to rclsp, which signals a `clspError`); matrices may also be given as vectors (one row) or lists of rows. Since R has no scalar type, a numeric `alpha` of length 1 (e.g. `array(1)`) is accepted as a scalar, whereas pylppinv rejects `np.array([1.0])`.
@@ -642,13 +651,22 @@ rlppinv 3.0.0 follows pylppinv 5.0.0 in its canonical form, defaults, results, s
 - **What matches pylppinv.** The fitted vector, ρ, the residual and the Step 2 estimate match the Python results (within numerical tolerance; for α = 0, up to the non-uniqueness of the Lasso). `zhat` (and `fixed`/`fixed_at`) need not match coefficient by coefficient when the free columns are rank-deficient: the bounded least-squares minimizer of Step 1 is then not unique, and both implementations return one of them with the same fitted vector.
 - **Random-number state.** A fit leaves the session's random-number state unchanged (rclsp restores `.Random.seed` after every CVXR solve).
 
-A cross-check of rlppinv 3.0.0 against pylppinv 5.0.0 on 64 random LP-type problems with α ∈ {0, 0.5, 1} (192 fits) gave identical statuses (`step1`, `rho`, `final`, `polish`; `solver` up to CLARABEL vs. ECOS for α = 0), fixed sets and warnings (none).
+A cross-check of rlppinv 3.1.0 (with rclsp 3.1.0) against pylppinv 5.1.0 (with pyclsp 5.1.0) on 64 random LP-type problems with α ∈ {0, 0.5, 1} (192 fits) gave identical statuses (`step1`, `rho`, `final`, `polish`, `solver`), fixed sets and warnings (none).
 
-The problems had `A_ub` and `A_eq`, `A_ub` only or `A_eq` only, or were underdetermined systems with 15–28 variables; half of them were generated infeasible for x ≥ 0, 18 with ρ > 0. Sixteen problems each had the default x ≥ 0, box bounds [0, hi], two-sided bounds with `non_negative = FALSE` and no bounds; `slack_sign = FALSE` was set in 12, rows with `b_ub` = `Inf` in 6 and `final = FALSE` in 6 problems.
+The problems had 15–28 variables and `A_ub` and `A_eq`, `A_ub` only, `A_eq` only, or two to four rows of each (16 problems each); half of them were generated infeasible (with a pair of contradictory rows), 28 with ρ > 0 (of the other four, three were solved with `final = FALSE`, and in one the free slacks of `slack_sign = FALSE` lifted the contradiction of its inequality rows). Sixteen problems each had the default x ≥ 0, box bounds [0, hi], two-sided bounds with `non_negative = FALSE` and no bounds; `slack_sign = FALSE` was set in 12, rows with `b_ub` = `Inf` in 6 and `final = FALSE` in 6 problems.
 
-The maximum absolute differences were 4·10⁻¹⁵ for x and 2·10⁻¹⁵ for zhat, rho and residual with α = 1 (48 fits with a Step 2 solver, OSQP), and 5·10⁻¹² for x with α = 0.5; for α = 0, x differed by up to 2.3·10⁻⁷ (CLARABEL vs. ECOS), with residuals within 3·10⁻⁸.
+For each α, Step 2 used a solver in 42 fits (OSQP for α = 1, CLARABEL otherwise), all of them polished in both packages; in 16 fits the anchor was feasible, and 6 fits had `final = FALSE`. The maximum absolute differences were 3.7·10⁻¹⁵ for x with α = 1 and 4.2·10⁻¹⁵ with α = 0.5, 5.5·10⁻¹⁵ for zhat, 2.6·10⁻¹⁵ for ρ and 2.1·10⁻¹⁵ for the residual; for α = 0 (CLARABEL in both packages), x and the residual differed by up to 3.7·10⁻¹² and 3.4·10⁻¹².
 
-The cross-check was run while pylppinv used ECOS for α = 0; with CLARABEL in both packages, the Lasso examples of the two READMEs agree to the printed digits.
+The Lasso examples of the two READMEs (Example 4) agree to the printed digits.
+
+## What's New in 3.1.0
+
+Version 3.1.0 implements the methodology of pylppinv 5.1.0 (and pyclsp 5.1.0, via rclsp 3.1.0) and includes the documentation fixes of pylppinv 5.0.1; the full list of changes is in [NEWS.md](NEWS.md).
+
+- rclsp ≥ 3.1.0 is required: componentwise tolerances (every row and variable is judged in its own terms, so that small variables next to large ones are no longer set to their bounds, and small rows are met in their own terms), connected blocks of `A` solved apart when their scales differ by more than 10⁶, a warning for rows of a connected block that differ in scale by more than 10¹², an exact polish of Step 2 for every α with a diagonal `Z`, and norms computed without overflow or underflow (see the rclsp NEWS). Estimates of problems whose rows or variables differ widely in scale can change.
+- Documentation: the Lasso table (α = 0) of Example 4 is one of many tables with the same, smallest L1 distance to the anchor (also attained by the Elastic Net and Ridge tables), and the solver returns one of them; the README no longer suggests that α = 0 selects a different fit. The outputs of the examples were produced again with rlppinv 3.1.0 and rclsp 3.1.0 (the Lasso table of Example 4 and the last digits of the rounding-level residuals and errors changed), and the cross-check against pylppinv in [R-Specific Differences](#r-specific-differences) was run again with pylppinv 5.1.0.
+- Documentation (pylppinv 5.0.1): the feasibility of the constraints is qualified by the numerical rank of `A` (limitation *Numerical rank*); ρ = 0 refers to the system retained by the cutoff `rcond`; `fixed` is the final working set of Step 1; an LP solver optimizes `c` over the feasible set, whereas LPPinv fits the constraint rows and uses its norm criterion to select a solution.
+- A bound too large for a double (e.g. `1e400`) is read by R as `Inf`, an unbounded side (pylppinv 5.1.0 rejects `10**400`); a regression test covers it.
 
 ## What's New in 3.0.0
 
@@ -671,7 +689,7 @@ Bolotov, I. (2025). CLSP: Linear Algebra Foundations of a Modular Two-Step Conve
 
 and the version of the package you used (`packageVersion("rlppinv")`, `citation("rlppinv")`):
 
-rlppinv, version 3.0.0: Linear Programming via Regularized Least Squares [R package]. [https://github.com/econcz/rlppinv](https://github.com/econcz/rlppinv)
+rlppinv, version 3.1.0: Linear Programming via Regularized Least Squares [R package]. [https://github.com/econcz/rlppinv](https://github.com/econcz/rlppinv)
 
 ```bibtex
 @article{bolotov2025clsp,
@@ -688,14 +706,14 @@ rlppinv, version 3.0.0: Linear Programming via Regularized Least Squares [R pack
 
 @manual{rlppinv,
   title   = {rlppinv: Linear Programming via Regularized Least Squares},
-  note    = {R package version 3.0.0},
+  note    = {R package version 3.1.0},
   url     = {https://github.com/econcz/rlppinv}
 }
 ```
 
 ## Acknowledgements
 
-The preparation of version 3.0.0 — code changes, tests and documentation — was assisted by Claude (Anthropic), an AI assistant.
+The preparation of versions 3.0.0 and 3.1.0 — code changes, tests and documentation — was assisted by Claude (Anthropic), an AI assistant.
 
 ## Bibliography
 Bolotov, I. (2025). CLSP: Linear Algebra Foundations of a Modular Two-Step Convex Optimization-Based Estimator for Ill-Posed Problems. *Mathematics*, *13*(21), 3476. [https://doi.org/10.3390/math13213476](https://doi.org/10.3390/math13213476)

@@ -14,7 +14,9 @@
 #' \code{alpha} or \code{Z}) are conditions of class \code{"clspError"} (see
 #' \code{\link[rclsp]{clspError}}). Warnings are issued only by \pkg{rclsp}
 #' (a bounded first step that did not converge, a second step that fell back
-#' to \code{zhat}); the outcome of a fit is recorded in its \code{status}.
+#' to \code{zhat}, rows of a connected block of the canonical matrix that
+#' differ in scale by more than 10^12); the outcome of a fit is recorded in
+#' its \code{status}.
 #'
 #' @section Messages:
 #' - **At least one complete constraint set (A_ub, b_ub) or (A_eq, b_eq)

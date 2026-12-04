@@ -51,17 +51,19 @@ Arguments passed to \code{\link[rclsp]{clsp}} (see the \pkg{rclsp}
 documentation), in particular:
 \itemize{
 \item \code{r}: number of refinement iterations (no effect without model
-rows);
-\item \code{Z}: projector on \eqn{(\mathbf{x}, \mathbf{s})} for the
-Bott–Duffin inverse (diagonal 0/1 with bounds or signed slacks);
+rows \code{M}, which \code{lppinv()} does not build);
+\item \code{Z}: symmetric idempotent matrix (projector) on
+\eqn{(\mathbf{x}, \mathbf{s})} for the Bott–Duffin inverse; with
+bounds or signed slacks, it must be diagonal (0/1);
 \item \code{rcond}: relative cutoff on the singular values of the canonical
-matrix;
+matrix (\code{FALSE}: \code{sqrt(max(dim(A)) * eps)}; \code{TRUE}:
+\code{tolerance});
 \item \code{iteration_limit}: maximum number of passes of the bounded
 least-squares step (default \code{50});
 \item \code{final}: if \code{FALSE}, only the first step of CLSP is
 performed (default \code{TRUE});
 \item \code{alpha}: regularization parameter, a single value in
-\eqn{[0, 1]} (0: Lasso, 1: Ridge, else Elastic Net); \code{NULL}
+\eqn{[0, 1]} (0: Lasso, 1: Ridge, otherwise Elastic Net); \code{NULL}
 means 1. A vector of length > 1 or a list signals an
 \code{lppinvError};
 \item \code{scale}: if \code{TRUE}, the columns of the canonical matrix are
@@ -93,6 +95,10 @@ a missing upper bound is unbounded;
 bound (like any negative bound) requires \code{non_negative = FALSE},
 otherwise an \code{lppinvError} ("Negative lower or upper bounds are
 not allowed in linear programs.") is signaled;
+\item a number too large for a double (e.g. \code{1e400}) is already read
+by R as \code{Inf}, i.e. an unbounded side (in pylppinv 5.1.0, the
+integer \code{10**400}, which has no float value, signals an
+error);
 \item low = high fixes a variable.
 }
 
@@ -159,10 +165,12 @@ Programming (CLSP) estimator and fits them with
 \code{\link[rclsp]{clsp}}.
 
 The objective \code{c} is \strong{not optimized}. For the default
-\eqn{\alpha = 1}, the result is the minimum-norm feasible point (for
-constraints feasible within the numerical rank) or the minimum-norm
-least-squares compromise between the constraint rows (for infeasible
-ones), not an optimal vertex of the LP.
+\eqn{\alpha = 1} and \code{Z} = I, the result is the minimum-norm point
+\eqn{(\mathbf{x}, \mathbf{s})} among the bounded least-squares solutions:
+the minimum-norm feasible point for constraints feasible within the
+numerical rank (\code{rcond}) of the canonical matrix, a feasible but in
+general not an optimal point of the LP, or the minimum-norm least-squares
+compromise between the constraint rows for infeasible ones.
 }
 \details{
 The constraints are written as
@@ -200,9 +208,9 @@ row) and an infinite \code{b_eq} signal an \code{\link{lppinvError}};
 \code{NA} and \code{NaN} right-hand sides are passed to
 \code{\link[rclsp]{clsp}}, which signals a \code{clspError}.
 
-Version 3.0.0 of \pkg{rlppinv} implements the methodology of version
-5.0.0 of the Python package \pkg{pylppinv} (based on \pkg{pyclsp} 5.0.0
-and \pkg{rclsp} 3.0.0).
+Version 3.1.0 of \pkg{rlppinv} implements the methodology of version
+5.1.0 of the Python package \pkg{pylppinv} (based on \pkg{pyclsp} 5.1.0
+and \pkg{rclsp} 3.1.0).
 }
 \section{Warnings and troubleshooting}{
 
@@ -212,7 +220,10 @@ LPPinv issues no warnings of its own. The warnings of a fit come from rclsp:
 (\code{status$step1} = \emph{"bvls fallback"}), or the last feasible point is
 kept;
 \item a second step that fell back to \code{zhat} (\code{status$final} =
-\emph{"fallback: \if{html}{\out{<reason>}}"}).
+\emph{"fallback: \if{html}{\out{<reason>}}"});
+\item rows of a connected block of \code{A} that differ in scale by more than
+10^12 (the supported range of rclsp 3.1.0): the small rows are met only
+to the rounding of the large ones, also when the status is \emph{"optimal"}.
 }
 
 See the section \emph{Warnings and Troubleshooting} of the rclsp README
@@ -230,7 +241,7 @@ way to check a fit programmatically is \code{model$status};
 parity with pylppinv but is not used. For constraints feasible within the
 numerical rank, LPPinv returns the minimum-norm feasible point (alpha = 1)
 or the feasible point closest to the anchor \code{zhat0} in the L1/L2 sense
-(alpha < 1), not an optimal vertex of the LP. For the LP optimum, use an LP
+(alpha < 1), not the optimum of the LP. For the LP optimum, use an LP
 solver.
 \item \strong{Soft constraint rows.} The inequality and equality rows are
 least-squares rows: for infeasible constraints, they are traded off against
@@ -250,8 +261,10 @@ residuals of the original rows.
 \item \strong{Accuracy of Step 2.} The second step is verified to the tolerance
 tol_v = sqrt(\code{tolerance}) * s_u (feasibility, not optimality); values
 near an active bound may differ from the exact minimizer of Step 2 by a
-small multiple of the solver tolerance. For alpha = 1, a polished solution
-(\code{status$polish} = \code{TRUE}) is exact up to rounding.
+small multiple of the solver tolerance. A polished solution
+(\code{status$polish} = \code{TRUE}, with a diagonal \code{Z} for every alpha) is exact
+up to rounding within the supported range of row scales (see the rclsp
+README).
 \item \strong{No model rows.} LPPinv has no model rows, so \code{r} > 1,
 \code{nrmse_partial}, \code{r2_partial}, \code{ttest(partial = TRUE)} and
 \code{cv_alpha()} have no effect or are not informative.
