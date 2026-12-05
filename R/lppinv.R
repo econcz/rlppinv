@@ -247,7 +247,7 @@
 #' \emph{Mathematics}, \emph{13}(21), 3476. \doi{10.3390/math13213476}
 #'
 #' @seealso \link[rclsp]{clsp}, \code{\link{lppinvError}},
-#'   \link[CVXR]{CVXR-package}
+#'   \pkg{CVXR}
 #'
 #' @examples
 #' # LPRLS/QPRLS, based on an underdetermined problem with x >= 0

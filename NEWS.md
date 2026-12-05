@@ -54,6 +54,12 @@ was assisted by Claude (Anthropic), an AI assistant.
   the README say so, and a regression test checks that
   `bounds = c(0, 1e400)` equals `c(0, Inf)`.
 * Tests: version 3.1.0 and rclsp >= 3.1.0.
+* Documentation and tests for the CRAN submission: the Description field of
+  DESCRIPTION cites the CLSP article in the form `Bolotov (2025) <doi:...>`;
+  `?lppinv` names CVXR in "See Also" without a link to it (CVXR is not a
+  declared dependency of rlppinv); the test fixtures are sourced into the
+  environment of the test file (`local = TRUE`) instead of the global
+  environment.
 
 ## Fixed
 * Documentation: the feasibility of the constraints is qualified by the

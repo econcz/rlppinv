@@ -11,8 +11,8 @@ Authors@R:
 Description: The Linear Programming via Regularized Least Squares (LPPinv) is a
              two-stage estimation method that reformulates linear programs as
              structured least-squares problems. Based on the Convex Least
-             Squares Programming (CLSP) framework (Bolotov, 2025,
-             <doi:10.3390/math13213476>), LPPinv solves linear inequality,
+             Squares Programming (CLSP) framework of Bolotov (2025)
+             <doi:10.3390/math13213476>, LPPinv solves linear inequality,
              equality, and bound constraints by (1) constructing a canonical
              constraint system and computing a pseudoinverse projection,
              enforcing the bounds on the variables and the signs of the

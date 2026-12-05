@@ -1,6 +1,6 @@
 # Regression and acceptance tests for rlppinv 3.1.0 (a port of
 # tests/test_lppinv.py of pylppinv 5.1.0)
-source(test_path("fixtures", "lp_cases.R"))
+source(test_path("fixtures", "lp_cases.R"), local = TRUE)
 
 # 0. Package under test
 test_that("the package and its dependency have the expected versions", {

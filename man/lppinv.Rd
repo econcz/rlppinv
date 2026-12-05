@@ -432,5 +432,5 @@ Two-Step Convex Optimization-Based Estimator for Ill-Posed Problems.
 }
 \seealso{
 \link[rclsp]{clsp}, \code{\link{lppinvError}},
-\link[CVXR]{CVXR-package}
+\pkg{CVXR}
 }
