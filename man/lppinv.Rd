@@ -220,7 +220,7 @@ LPPinv issues no warnings of its own. The warnings of a fit come from rclsp:
 (\code{status$step1} = \emph{"bvls fallback"}), or the last feasible point is
 kept;
 \item a second step that fell back to \code{zhat} (\code{status$final} =
-\emph{"fallback: \if{html}{\out{<reason>}}"});
+\code{"fallback: <reason>"});
 \item rows of a connected block of \code{A} that differ in scale by more than
 10^12 (the supported range of rclsp 3.1.0): the small rows are met only
 to the rounding of the large ones, also when the status is \emph{"optimal"}.

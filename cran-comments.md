@@ -1,3 +1,13 @@
+## Resubmission
+
+This resubmission of 3.1.0 fixes the NOTE on the HTML manual of the
+incoming pre-tests of 5 Dec 2026 (rlppinv_3.1.0_20261205_220423): the help
+page of `lppinv()` wrote the status `"fallback: <reason>"` in roxygen
+markdown emphasis, which passed `<reason>` to the HTML manual as a tag. It is
+now a code span (`\code{"fallback: <reason>"}`), as in rclsp. The NOTE on the
+possibly misspelled word "Bolotov" is a false positive: it is the author's
+surname in the reference in Description. rclsp 3.1.0 is now on CRAN.
+
 ## Submission
 
 This is a major update of rlppinv (3.1.0; the version on CRAN is 2.0.0, and

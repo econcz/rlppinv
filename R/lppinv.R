@@ -192,7 +192,7 @@
 #'   (`status$step1` = *"bvls fallback"*), or the last feasible point is
 #'   kept;
 #' - a second step that fell back to `zhat` (`status$final` =
-#'   *"fallback: <reason>"*);
+#'   `"fallback: <reason>"`);
 #' - rows of a connected block of `A` that differ in scale by more than
 #'   10^12 (the supported range of rclsp 3.1.0): the small rows are met only
 #'   to the rounding of the large ones, also when the status is *"optimal"*.
